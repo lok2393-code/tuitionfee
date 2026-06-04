@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音樂導師學費計算及文字生成器</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Microsoft JhengHei', '微軟正黑體', 'Inter', 'Noto Sans TC', sans-serif;
+    }
+    /* Custom scrollbar for better visual theme */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 antialiased selection:bg-indigo-500 selection:text-white pb-12">
+
+  <!-- Navigation bar -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <div class="flex items-center space-x-3">
+          <div class="bg-indigo-600 text-white p-2.5 rounded-xl flex items-center justify-center shadow-md shadow-indigo-100">
+            <i class="fa-solid fa-file-invoice-dollar text-xl"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-slate-900 tracking-tight leading-none">學費文字生成器</h1>
+            <span class="text-xs text-indigo-600 font-medium">智能計算 · 一鍵複製 · 靈活多檔</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full animate-ping"></span>
+            即時計算中
+          </span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- LEFT COLUMN: Inputs & Options (Takes up 7 columns on large screens) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Class Section Manager -->
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div class="p-5 bg-gradient-to-r from-indigo-50 to-purple-50 border-b border-slate-100 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5">
+              <span class="bg-indigo-100 text-indigo-700 w-8 h-8 rounded-lg flex items-center justify-center font-bold">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </span>
+              <h2 class="text-base font-bold text-slate-800">學費項目設定 <span class="text-xs text-slate-500 font-normal">(最多 3 份)</span></h2>
+            </div>
+            <span class="text-xs font-semibold bg-indigo-100 text-indigo-800 px-2 py-1 rounded">
+              可連動多生/多項目
+            </span>
+          </div>
+
+          <div class="p-5 space-y-6">
+            
+            <!-- ENTRY 1 (Always enabled) -->
+            <div class="p-4 rounded-xl border border-indigo-100 bg-indigo-50/20 relative">
+              <div class="flex items-center justify-between mb-3 border-b border-indigo-50 pb-2">
+                <span class="text-sm font-bold text-indigo-900 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-indigo-600"></span>項目 1 (預設主學費)
+                </span>
+                <span class="text-xs text-indigo-600 font-medium">基本項目</span>
+              </div>
+              
+              <!-- First row: Level & Month & Lessons -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">級數</label>
+                  <select id="level-1" onchange="onLevelChange(1); calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                    <option value="1-3級">1-3級</option>
+                    <option value="4-5級">4-5級</option>
+                    <option value="6-8級">6-8級</option>
+                    <option value="演奏級">演奏級</option>
+                  </select>
+                </div>
+                
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">學費/時間</label>
+                  <select id="feeTime-1" onchange="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                    <!-- Loaded dynamically -->
+                  </select>
+                </div>
+
+                <div class="sm:col-span-4">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">堂數 (自行輸入)</label>
+                  <input type="number" id="lessons-1" value="4" min="0" oninput="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                </div>
+              </div>
+
+              <!-- Second Row: Month, Dates & Helper -->
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 mt-3.5">
+                <div class="sm:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">學費月份</label>
+                  <select id="month-1" onchange="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                    <option value="1">1月</option>
+                    <option value="2">2月</option>
+                    <option value="3">3月</option>
+                    <option value="4">4月</option>
+                    <option value="5">5月</option>
+                    <option value="6" selected>6月</option>
+                    <option value="7">7月</option>
+                    <option value="8">8月</option>
+                    <option value="9">9月</option>
+                    <option value="10">10月</option>
+                    <option value="11">11月</option>
+                    <option value="12">12月</option>
+                  </select>
+                </div>
+                
+                <div class="sm:col-span-9">
+                  <div class="flex justify-between items-center mb-1">
+                    <label class="block text-xs font-semibold text-slate-600">課堂日期 (如：2, 9, 16, 23)</label>
+                    <span class="text-[10px] text-indigo-500 font-medium cursor-help" title="點擊下方快速產生日曆日期">
+                      <i class="fa-regular fa-lightbulb"></i> 快速日期助手
+                    </span>
+                  </div>
+                  <input type="text" id="dates-1" placeholder="例如: 2, 9, 16, 23日" oninput="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 mb-2">
+                  
+                  <!-- Date Quick Helper Buttons -->
+                  <div class="flex flex-wrap gap-1 items-center">
+                    <span class="text-[10px] text-slate-400 font-semibold mr-1">代入當月:</span>
+                    <button type="button" onclick="autoFillDates(1, 1)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition font-medium">一</button>
+                    <button type="button" onclick="autoFillDates(1, 2)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition font-medium">二</button>
+                    <button type="button" onclick="autoFillDates(1, 3)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition font-medium">三</button>
+                    <button type="button" onclick="autoFillDates(1, 4)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition font-medium">四</button>
+                    <button type="button" onclick="autoFillDates(1, 5)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition font-medium">五</button>
+                    <button type="button" onclick="autoFillDates(1, 6)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition font-medium">六</button>
+                    <button type="button" onclick="autoFillDates(1, 0)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition font-medium">日</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ENTRY 2 (Optional - Collapsible) -->
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 transition duration-200" id="entry-container-2">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div class="flex items-center space-x-2">
+                  <input type="checkbox" id="enabled-2" onchange="toggleEntry(2); calculateAll();" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4.5 w-4.5">
+                  <label for="enabled-2" class="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-1.5">
+                    項目 2 (選填/多生)
+                  </label>
+                </div>
+                <span id="badge-2" class="text-[10px] px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded font-medium">已收合</span>
+              </div>
+              
+              <!-- Hidden Content Panel -->
+              <div id="fields-2" class="hidden pt-4 space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">級數</label>
+                    <select id="level-2" onchange="onLevelChange(2); calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                      <option value="1-3級">1-3級</option>
+                      <option value="4-5級">4-5級</option>
+                      <option value="6-8級">6-8級</option>
+                      <option value="演奏級">演奏級</option>
+                    </select>
+                  </div>
+                  
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">學費/時間</label>
+                    <select id="feeTime-2" onchange="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                      <!-- Dynamic -->
+                    </select>
+                  </div>
+
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">堂數</label>
+                    <input type="number" id="lessons-2" value="4" min="0" oninput="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                  <div class="sm:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">學費月份</label>
+                    <select id="month-2" onchange="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                      <option value="1">1月</option>
+                      <option value="2">2月</option>
+                      <option value="3">3月</option>
+                      <option value="4">4月</option>
+                      <option value="5">5月</option>
+                      <option value="6" selected>6月</option>
+                      <option value="7">7月</option>
+                      <option value="8">8月</option>
+                      <option value="9">9月</option>
+                      <option value="10">10月</option>
+                      <option value="11">11月</option>
+                      <option value="12">12月</option>
+                    </select>
+                  </div>
+                  
+                  <div class="sm:col-span-9">
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="block text-xs font-semibold text-slate-500">課堂日期</label>
+                    </div>
+                    <input type="text" id="dates-2" placeholder="例如: 3, 10, 17, 24日" oninput="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 mb-2">
+                    
+                    <div class="flex flex-wrap gap-1 items-center">
+                      <span class="text-[10px] text-slate-400 font-semibold mr-1">代入當月:</span>
+                      <button type="button" onclick="autoFillDates(2, 1)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">一</button>
+                      <button type="button" onclick="autoFillDates(2, 2)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">二</button>
+                      <button type="button" onclick="autoFillDates(2, 3)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">三</button>
+                      <button type="button" onclick="autoFillDates(2, 4)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">四</button>
+                      <button type="button" onclick="autoFillDates(2, 5)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">五</button>
+                      <button type="button" onclick="autoFillDates(2, 6)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">六</button>
+                      <button type="button" onclick="autoFillDates(2, 0)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">日</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ENTRY 3 (Optional - Collapsible) -->
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 transition duration-200" id="entry-container-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div class="flex items-center space-x-2">
+                  <input type="checkbox" id="enabled-3" onchange="toggleEntry(3); calculateAll();" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4.5 w-4.5">
+                  <label for="enabled-3" class="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-1.5">
+                    項目 3 (選填/多生)
+                  </label>
+                </div>
+                <span id="badge-3" class="text-[10px] px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded font-medium">已收合</span>
+              </div>
+              
+              <!-- Hidden Content Panel -->
+              <div id="fields-3" class="hidden pt-4 space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">級數</label>
+                    <select id="level-3" onchange="onLevelChange(3); calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                      <option value="1-3級">1-3級</option>
+                      <option value="4-5級">4-5級</option>
+                      <option value="6-8級">6-8級</option>
+                      <option value="演奏級">演奏級</option>
+                    </select>
+                  </div>
+                  
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">學費/時間</label>
+                    <select id="feeTime-3" onchange="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                      <!-- Dynamic -->
+                    </select>
+                  </div>
+
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">堂數</label>
+                    <input type="number" id="lessons-3" value="4" min="0" oninput="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                  <div class="sm:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">學費月份</label>
+                    <select id="month-3" onchange="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500">
+                      <option value="1">1月</option>
+                      <option value="2">2月</option>
+                      <option value="3">3月</option>
+                      <option value="4">4月</option>
+                      <option value="5">5月</option>
+                      <option value="6" selected>6月</option>
+                      <option value="7">7月</option>
+                      <option value="8">8月</option>
+                      <option value="9">9月</option>
+                      <option value="10">10月</option>
+                      <option value="11">11月</option>
+                      <option value="12">12月</option>
+                    </select>
+                  </div>
+                  
+                  <div class="sm:col-span-9">
+                    <div class="flex justify-between items-center mb-1">
+                      <label class="block text-xs font-semibold text-slate-500">課堂日期</label>
+                    </div>
+                    <input type="text" id="dates-3" placeholder="例如: 4, 11, 18, 25日" oninput="calculateAll();" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 mb-2">
+                    
+                    <div class="flex flex-wrap gap-1 items-center">
+                      <span class="text-[10px] text-slate-400 font-semibold mr-1">代入當月:</span>
+                      <button type="button" onclick="autoFillDates(3, 1)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">一</button>
+                      <button type="button" onclick="autoFillDates(3, 2)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">二</button>
+                      <button type="button" onclick="autoFillDates(3, 3)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">三</button>
+                      <button type="button" onclick="autoFillDates(3, 4)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">四</button>
+                      <button type="button" onclick="autoFillDates(3, 5)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">五</button>
+                      <button type="button" onclick="autoFillDates(3, 6)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">六</button>
+                      <button type="button" onclick="autoFillDates(3, 0)" class="px-2 py-0.5 text-[10px] bg-white border border-slate-200 rounded text-slate-600 hover:bg-slate-50 transition">日</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Add-on Services and Extra Items -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Piano Rental Checkbox Section -->
+          <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-4">
+            <div class="flex items-center space-x-2 border-b border-slate-50 pb-2.5">
+              <span class="bg-amber-50 text-amber-600 w-7 h-7 rounded-lg flex items-center justify-center font-bold">
+                <i class="fa-solid fa-guitar text-sm"></i>
+              </span>
+              <h3 class="text-sm font-bold text-slate-800">琴房/儀器租用</h3>
+            </div>
+            
+            <div class="flex items-center justify-between p-3.5 rounded-xl border border-amber-100 bg-amber-50/20">
+              <div class="flex items-center space-x-3">
+                <input type="checkbox" id="rent-piano" onchange="calculateAll();" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 h-5 w-5">
+                <label for="rent-piano" class="font-semibold text-slate-700 text-sm cursor-pointer">租琴選項</label>
+              </div>
+              <span class="text-sm font-bold text-amber-700">$ 250</span>
+            </div>
+          </div>
+
+          <!-- Other custom fees checklist -->
+          <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-3">
+            <div class="flex items-center space-x-2 border-b border-slate-50 pb-2.5">
+              <span class="bg-emerald-50 text-emerald-600 w-7 h-7 rounded-lg flex items-center justify-center font-bold">
+                <i class="fa-solid fa-plus text-sm"></i>
+              </span>
+              <h3 class="text-sm font-bold text-slate-800">其他雜費 (最多 5 個)</h3>
+            </div>
+            
+            <div class="space-y-2.5 max-h-[195px] overflow-y-auto pr-1">
+              <!-- Custom Items Loop 1 to 5 -->
+              <div class="flex items-center space-x-2 text-xs" id="custom-row-1">
+                <input type="checkbox" id="custom-chk-1" onchange="toggleCustomRow(1); calculateAll();" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                <input type="text" id="custom-name-1" placeholder="項目：如書籍、伴奏費" disabled value="琴書費" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                <span class="text-slate-400">$</span>
+                <input type="number" id="custom-price-1" placeholder="價錢" disabled value="150" oninput="calculateAll();" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 text-right focus:bg-white focus:ring-1 focus:ring-emerald-500">
+              </div>
+
+              <div class="flex items-center space-x-2 text-xs" id="custom-row-2">
+                <input type="checkbox" id="custom-chk-2" onchange="toggleCustomRow(2); calculateAll();" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                <input type="text" id="custom-name-2" placeholder="項目名稱" disabled value="五線譜簿" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                <span class="text-slate-400">$</span>
+                <input type="number" id="custom-price-2" placeholder="價錢" disabled value="30" oninput="calculateAll();" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 text-right focus:bg-white focus:ring-1 focus:ring-emerald-500">
+              </div>
+
+              <div class="flex items-center space-x-2 text-xs" id="custom-row-3">
+                <input type="checkbox" id="custom-chk-3" onchange="toggleCustomRow(3); calculateAll();" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                <input type="text" id="custom-name-3" placeholder="項目名稱" disabled value="考級報名費" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                <span class="text-slate-400">$</span>
+                <input type="number" id="custom-price-3" placeholder="價錢" disabled value="950" oninput="calculateAll();" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 text-right focus:bg-white focus:ring-1 focus:ring-emerald-500">
+              </div>
+
+              <!-- Default updated to "實體證書" & "$36" -->
+              <div class="flex items-center space-x-2 text-xs" id="custom-row-4">
+                <input type="checkbox" id="custom-chk-4" onchange="toggleCustomRow(4); calculateAll();" class="rounded border-slate-300 text-emerald-600 focus:ring-indigo-500 h-4 w-4">
+                <input type="text" id="custom-name-4" placeholder="其他自訂項目" disabled value="實體證書" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                <span class="text-slate-400">$</span>
+                <input type="number" id="custom-price-4" placeholder="金額" disabled value="36" oninput="calculateAll();" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 text-right focus:bg-white focus:ring-1 focus:ring-emerald-500">
+              </div>
+
+              <div class="flex items-center space-x-2 text-xs" id="custom-row-5">
+                <input type="checkbox" id="custom-chk-5" onchange="toggleCustomRow(5); calculateAll();" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                <input type="text" id="custom-name-5" placeholder="其他自訂項目" disabled value="" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                <span class="text-slate-400">$</span>
+                <input type="number" id="custom-price-5" placeholder="金額" disabled value="" oninput="calculateAll();" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 text-right focus:bg-white focus:ring-1 focus:ring-emerald-500">
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Preview & Action (Takes up 5 columns on large screens) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Generated Text Live Card -->
+        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col h-full">
+          <div class="p-5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex justify-between items-center">
+            <div class="flex items-center space-x-2.5">
+              <span class="bg-indigo-500/20 text-indigo-300 w-8 h-8 rounded-lg flex items-center justify-center font-bold">
+                <i class="fa-regular fa-paper-plane text-sm"></i>
+              </span>
+              <div>
+                <h2 class="text-sm font-bold tracking-wide">訊息預覽</h2>
+                <p class="text-[10px] text-slate-400">這就是即將複製的內容</p>
+              </div>
+            </div>
+            
+            <button onclick="resetAll()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 transition duration-150 flex items-center space-x-1">
+              <i class="fa-solid fa-arrows-rotate text-[10px]"></i>
+              <span>重設</span>
+            </button>
+          </div>
+
+          <!-- Total display board -->
+          <div class="bg-indigo-50/50 p-5 border-b border-slate-100 grid grid-cols-2 gap-4 items-center">
+            <div>
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">實時總金額</span>
+              <span class="text-3xl font-extrabold text-slate-900 tracking-tight" id="total-display">$ 0</span>
+            </div>
+            <div class="text-right text-xs text-slate-500 space-y-0.5">
+              <div id="summary-tuitions">學費小計: $0</div>
+              <div id="summary-piano" class="hidden">租琴: $250</div>
+              <div id="summary-others" class="hidden">雜費: $0</div>
+            </div>
+          </div>
+
+          <!-- Live Textarea Box -->
+          <div class="p-5 flex-1 flex flex-col min-h-[300px]">
+            <textarea id="output-text" readonly class="w-full flex-1 border border-slate-200 rounded-xl bg-slate-50 p-4 text-sm text-slate-700 font-mono focus:ring-0 focus:border-slate-200 resize-none leading-relaxed outline-none" placeholder="正在生成中..."></textarea>
+            
+            <!-- Quick edit disclaimer / reminder -->
+            <p class="text-[11px] text-slate-400 mt-2 text-center">
+              <i class="fa-solid fa-circle-info mr-1"></i>內容會根據左方的改動即時進行更新
+            </p>
+          </div>
+
+          <!-- Major Action Box -->
+          <div class="p-5 border-t border-slate-100 bg-slate-50/80">
+            <button onclick="generateAndCopy()" class="w-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white py-4 px-6 rounded-xl font-bold text-base shadow-lg shadow-indigo-200 flex items-center justify-center space-x-2.5 transition duration-150 group">
+              <i class="fa-regular fa-copy text-lg group-hover:scale-110 transition duration-150"></i>
+              <span>生成文字並自動複製</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modern Dynamic Toast Notification System -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <script>
+    // Tuition and duration pricing config
+    const TUITION_CONFIG = {
+      "1-3級": [
+        { label: "$ 270/30mins", price: 270 },
+        { label: "$ 400/45mins", price: 400 },
+        { label: "$ 530/60mins", price: 530 }
+      ],
+      "4-5級": [
+        { label: "$ 300/30mins", price: 300 },
+        { label: "$ 450/45mins", price: 450 },
+        { label: "$ 580/60mins", price: 580 }
+      ],
+      "6-8級": [
+        { label: "$ 340/30mins", price: 340 },
+        { label: "$ 500/45mins", price: 500 },
+        { label: "$ 650/60mins", price: 650 }
+      ],
+      "演奏級": [
+        { label: "$ 650/45mins", price: 650 },
+        { label: "$ 800/60mins", price: 800 }
+      ]
+    };
+
+    // Helper: auto fill dates logic based on actual calendars for the current/selected year (2026)
+    function autoFillDates(entryId, weekday) {
+      const monthSelect = document.getElementById(`month-${entryId}`);
+      const month = parseInt(monthSelect.value);
+      const year = 2026; // Default to current system context year
+
+      const dates = getDatesInMonth(year, month - 1, weekday);
+      const dateString = dates.map(d => `${d}`).join(', ') + '日';
+      
+      document.getElementById(`dates-${entryId}`).value = dateString;
+      
+      // Auto-update total lessons based on calculated days
+      document.getElementById(`lessons-${entryId}`).value = dates.length;
+
+      showToast(`已為 ${month} 月填入星期${getWeekdayName(weekday)}日期`, "success");
+      calculateAll();
+    }
+
+    // Helper: get weekday name in traditional Chinese
+    function getWeekdayName(weekday) {
+      const names = ["日", "一", "二", "三", "四", "五", "六"];
+      return names[weekday];
+    }
+
+    // Get array of days of the month corresponding to specific weekday index
+    function getDatesInMonth(year, monthIndex, weekday) {
+      const dates = [];
+      const date = new Date(year, monthIndex, 1);
+      while (date.getMonth() === monthIndex) {
+        if (date.getDay() === weekday) {
+          dates.push(date.getDate());
+        }
+        date.setDate(date.getDate() + 1);
+      }
+      return dates;
+    }
+
+    // Sync Level select changes with relevant Fee dropdown options
+    function onLevelChange(entryId) {
+      const levelSelect = document.getElementById(`level-${entryId}`);
+      const feeSelect = document.getElementById(`feeTime-${entryId}`);
+      const selectedLevel = levelSelect.value;
+      
+      // Clear previous options
+      feeSelect.innerHTML = '';
+      
+      // Populate corresponding options
+      if (TUITION_CONFIG[selectedLevel]) {
+        TUITION_CONFIG[selectedLevel].forEach((item, index) => {
+          const option = document.createElement("option");
+          option.value = index;
+          option.textContent = item.label;
+          feeSelect.appendChild(option);
+        });
+      }
+    }
+
+    // Toggle additional class student slots (with modern hidden panels for layout shrinking)
+    function toggleEntry(entryId) {
+      const chk = document.getElementById(`enabled-${entryId}`);
+      const container = document.getElementById(`entry-container-${entryId}`);
+      const fields = document.getElementById(`fields-${entryId}`);
+      const badge = document.getElementById(`badge-${badgeId = entryId}`);
+
+      if (chk.checked) {
+        container.classList.remove("bg-slate-50/50", "border-slate-200");
+        container.classList.add("bg-indigo-50/20", "border-indigo-100");
+        fields.classList.remove("hidden"); // Expand Panel
+        badge.textContent = "已展開";
+        badge.classList.remove("bg-slate-200", "text-slate-600");
+        badge.classList.add("bg-indigo-600", "text-white");
+        showToast(`項目 ${entryId} 已展開`, "info");
+      } else {
+        container.classList.remove("bg-indigo-50/20", "border-indigo-100");
+        container.classList.add("bg-slate-50/50", "border-slate-200");
+        fields.classList.add("hidden"); // Collapse Panel
+        badge.textContent = "已收合";
+        badge.classList.remove("bg-indigo-600", "text-white");
+        badge.classList.add("bg-slate-200", "text-slate-600");
+      }
+    }
+
+    // Toggle custom price row enablement state
+    function toggleCustomRow(id) {
+      const chk = document.getElementById(`custom-chk-${id}`);
+      const nameInp = document.getElementById(`custom-name-${id}`);
+      const priceInp = document.getElementById(`custom-price-${id}`);
+
+      if (chk.checked) {
+        nameInp.removeAttribute("disabled");
+        priceInp.removeAttribute("disabled");
+        nameInp.classList.remove("bg-slate-50", "text-slate-600");
+        priceInp.classList.remove("bg-slate-50", "text-slate-600");
+        nameInp.classList.add("bg-white", "text-slate-800");
+        priceInp.classList.add("bg-white", "text-slate-800");
+      } else {
+        nameInp.setAttribute("disabled", "true");
+        priceInp.setAttribute("disabled", "true");
+        nameInp.classList.remove("bg-white", "text-slate-800");
+        priceInp.classList.remove("bg-white", "text-slate-800");
+        nameInp.classList.add("bg-slate-50", "text-slate-600");
+        priceInp.classList.add("bg-slate-50", "text-slate-600");
+      }
+    }
+
+    // Live Master Calculation Engine & Preview Assembler (No bracket format)
+    function calculateAll() {
+      let grandTotal = 0;
+      let totalTuitions = 0;
+      let totalPiano = 0;
+      let totalOthers = 0;
+
+      // Class 1 calculations
+      const level1 = document.getElementById("level-1").value;
+      const index1 = parseInt(document.getElementById("feeTime-1").value) || 0;
+      const rate1 = TUITION_CONFIG[level1][index1] ? TUITION_CONFIG[level1][index1].price : 0;
+      const lessons1 = parseInt(document.getElementById("lessons-1").value) || 0;
+      const subtotal1 = rate1 * lessons1;
+      totalTuitions += subtotal1;
+
+      // Class 2 calculations
+      let subtotal2 = 0;
+      const isEnabled2 = document.getElementById("enabled-2").checked;
+      if (isEnabled2) {
+        const level2 = document.getElementById("level-2").value;
+        const index2 = parseInt(document.getElementById("feeTime-2").value) || 0;
+        const rate2 = TUITION_CONFIG[level2][index2] ? TUITION_CONFIG[level2][index2].price : 0;
+        const lessons2 = parseInt(document.getElementById("lessons-2").value) || 0;
+        subtotal2 = rate2 * lessons2;
+        totalTuitions += subtotal2;
+      }
+
+      // Class 3 calculations
+      let subtotal3 = 0;
+      const isEnabled3 = document.getElementById("enabled-3").checked;
+      if (isEnabled3) {
+        const level3 = document.getElementById("level-3").value;
+        const index3 = parseInt(document.getElementById("feeTime-3").value) || 0;
+        const rate3 = TUITION_CONFIG[level3][index3] ? TUITION_CONFIG[level3][index3].price : 0;
+        const lessons3 = parseInt(document.getElementById("lessons-3").value) || 0;
+        subtotal3 = rate3 * lessons3;
+        totalTuitions += subtotal3;
+      }
+
+      // Piano Rental Calculations
+      const pianoChecked = document.getElementById("rent-piano").checked;
+      if (pianoChecked) {
+        totalPiano = 250;
+        document.getElementById("summary-piano").classList.remove("hidden");
+      } else {
+        document.getElementById("summary-piano").classList.add("hidden");
+      }
+
+      // Custom Others items calculation
+      for (let i = 1; i <= 5; i++) {
+        const chk = document.getElementById(`custom-chk-${i}`);
+        if (chk.checked) {
+          const price = parseInt(document.getElementById(`custom-price-${i}`).value) || 0;
+          totalOthers += price;
+        }
+      }
+
+      if (totalOthers > 0) {
+        document.getElementById("summary-others").textContent = `其他雜費: $${totalOthers}`;
+        document.getElementById("summary-others").classList.remove("hidden");
+      } else {
+        document.getElementById("summary-others").classList.add("hidden");
+      }
+
+      grandTotal = totalTuitions + totalPiano + totalOthers;
+
+      // Update calculations HUD
+      document.getElementById("total-display").textContent = `$ ${grandTotal}`;
+      document.getElementById("summary-tuitions").textContent = `學費小計: $${totalTuitions}`;
+
+      // Assemble Generated String (No brackets around values)
+      const primaryMonth = document.getElementById("month-1").value;
+      let text = `Hi, 報一報 ${primaryMonth}月 學費給你，請看看有沒有問題，謝謝\n\n`;
+
+      // Main Entry 1 Block (Without Brackets)
+      const feeLabel1 = TUITION_CONFIG[level1][index1] ? TUITION_CONFIG[level1][index1].label : "";
+      const month1 = document.getElementById("month-1").value;
+      const dateVal1 = document.getElementById("dates-1").value || "未輸入日期";
+      text += `${level1}\n\n`;
+      text += `${feeLabel1}\n`;
+      text += `${month1}月 ${dateVal1}\n`;
+      text += `本月堂數 ${lessons1}\n\n`;
+
+      // Main Entry 2 Block (Without Brackets)
+      if (isEnabled2) {
+        const level2 = document.getElementById("level-2").value;
+        const index2 = parseInt(document.getElementById("feeTime-2").value) || 0;
+        const feeLabel2 = TUITION_CONFIG[level2][index2] ? TUITION_CONFIG[level2][index2].label : "";
+        const month2 = document.getElementById("month-2").value;
+        const dateVal2 = document.getElementById("dates-2").value || "未輸入日期";
+        const lessons2 = parseInt(document.getElementById("lessons-2").value) || 0;
+
+        text += `${level2}\n\n`;
+        text += `${feeLabel2}\n`;
+        text += `${month2}月 ${dateVal2}\n`;
+        text += `本月堂數 ${lessons2}\n\n`;
+      }
+
+      // Main Entry 3 Block (Without Brackets)
+      if (isEnabled3) {
+        const level3 = document.getElementById("level-3").value;
+        const index3 = parseInt(document.getElementById("feeTime-3").value) || 0;
+        const feeLabel3 = TUITION_CONFIG[level3][index3] ? TUITION_CONFIG[level3][index3].label : "";
+        const month3 = document.getElementById("month-3").value;
+        const dateVal3 = document.getElementById("dates-3").value || "未輸入日期";
+        const lessons3 = parseInt(document.getElementById("lessons-3").value) || 0;
+
+        text += `${level3}\n\n`;
+        text += `${feeLabel3}\n`;
+        text += `${month3}月 ${dateVal3}\n`;
+        text += `本月堂數 ${lessons3}\n\n`;
+      }
+
+      // Add-on components (Without brackets)
+      let addonsStr = "";
+      if (pianoChecked) {
+        addonsStr += `租琴 價錢 $ 250\n`;
+      }
+      
+      // Append others (Without brackets)
+      for (let i = 1; i <= 5; i++) {
+        const chk = document.getElementById(`custom-chk-${i}`);
+        if (chk.checked) {
+          const name = document.getElementById(`custom-name-${i}`).value || `其他項目 ${i}`;
+          const price = parseInt(document.getElementById(`custom-price-${i}`).value) || 0;
+          addonsStr += `${name} 價錢 $ ${price}\n`;
+        }
+      }
+
+      if (addonsStr) {
+        text += addonsStr + "\n";
+      }
+
+      text += `總共 $ ${grandTotal}`;
+
+      // Insert inside preview textarea
+      document.getElementById("output-text").value = text;
+    }
+
+    // Direct Copy to Clipboard Handler
+    function generateAndCopy() {
+      // Re-trigger calculation to make sure everything is up to date
+      calculateAll();
+
+      const outputTextarea = document.getElementById("output-text");
+      
+      // Select the content
+      outputTextarea.select();
+      outputTextarea.setSelectionRange(0, 99999); // For mobile devices
+
+      try {
+        // Fallback-friendly API for iframe environments
+        const successful = document.execCommand('copy');
+        if (successful) {
+          showToast("<i class='fa-solid fa-circle-check mr-1.5'></i>文字已成功複製至剪貼簿！可以至WhatsApp直接貼上。", "success");
+        } else {
+          showToast("<i class='fa-solid fa-circle-exclamation mr-1.5'></i>無法複製，請手動全選並複製。", "error");
+        }
+      } catch (err) {
+        showToast("<i class='fa-solid fa-circle-exclamation mr-1.5'></i>瀏覽器不支援一鍵複製，請手動複製。", "error");
+      }
+    }
+
+    // Dynamic Toast alerts generator (To avoid restricted alerts and confirms)
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      
+      // Create element
+      const toast = document.createElement("div");
+      toast.className = `px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center justify-between transition duration-300 transform translate-y-2 opacity-0 pointer-events-auto max-w-sm `;
+      
+      if (type === "success") {
+        toast.className += "bg-emerald-50 border-emerald-100 text-emerald-800";
+      } else if (type === "error") {
+        toast.className += "bg-rose-50 border-rose-100 text-rose-800";
+      } else {
+        toast.className += "bg-indigo-50 border-indigo-100 text-indigo-800";
+      }
+
+      toast.innerHTML = `
+        <div class="flex items-center space-x-2">
+          <span>${message}</span>
+        </div>
+      `;
+
+      container.appendChild(toast);
+
+      // Trigger animation frame
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+        toast.classList.add("translate-y-0", "opacity-100");
+      });
+
+      // Clear after 3.5s
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-1");
+        setTimeout(() => {
+          toast.remove();
+        }, 300);
+      }, 3500);
+    }
+
+    // Reset All Inputs and Controls
+    function resetAll() {
+      // Reset main entry 1
+      document.getElementById("level-1").value = "1-3級";
+      onLevelChange(1);
+      document.getElementById("feeTime-1").selectedIndex = 0;
+      document.getElementById("lessons-1").value = 4;
+      document.getElementById("month-1").value = "6";
+      document.getElementById("dates-1").value = "";
+
+      // Reset main entry 2 & 3
+      for (let i = 2; i <= 3; i++) {
+        document.getElementById(`enabled-${i}`).checked = false;
+        toggleEntry(i);
+        document.getElementById(`level-${i}`).value = "1-3級";
+        onLevelChange(i);
+        document.getElementById(`feeTime-${i}`).selectedIndex = 0;
+        document.getElementById(`lessons-${i}`).value = 4;
+        document.getElementById(`month-${i}`).value = "6";
+        document.getElementById(`dates-${i}`).value = "";
+      }
+
+      // Reset Piano Rental
+      document.getElementById("rent-piano").checked = false;
+
+      // Reset custom others
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`custom-chk-${i}`).checked = false;
+        toggleCustomRow(i);
+      }
+
+      calculateAll();
+      showToast("<i class='fa-solid fa-trash-can mr-1.5'></i>所有欄位已還原至初始設定", "info");
+    }
+
+    // Setup initial drop downs on window load
+    window.onload = function() {
+      // Populate dropdowns initially
+      onLevelChange(1);
+      onLevelChange(2);
+      onLevelChange(3);
+
+      // Setup default dates helper for the first entry (June Friday is selected as nice default)
+      autoFillDates(1, 5); // June Friday (2026) -> 5, 12, 19, 26
+
+      calculateAll();
+    };
+  </script>
+</body>
+</html>
