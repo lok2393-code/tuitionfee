@@ -335,11 +335,15 @@
             </div>
             
             <div class="flex items-center justify-between p-3.5 rounded-xl border border-amber-100 bg-amber-50/20">
-              <div class="flex items-center space-x-3">
-                <input type="checkbox" id="rent-piano" onchange="calculateAll();" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 h-5 w-5">
-                <label for="rent-piano" class="font-semibold text-slate-700 text-sm cursor-pointer">租琴選項</label>
+              <div class="flex items-center space-x-2">
+                <input type="checkbox" id="rent-piano" onchange="togglePiano(); calculateAll();" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 h-5 w-5">
+                <label for="rent-piano" class="font-semibold text-slate-700 text-sm cursor-pointer whitespace-nowrap">租琴選項</label>
+                <select id="piano-qty" onchange="calculateAll();" disabled class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-400 focus:bg-white focus:ring-1 focus:ring-amber-500 outline-none">
+                  <option value="1">數量: 1</option>
+                  <option value="2">數量: 2</option>
+                </select>
               </div>
-              <span class="text-sm font-bold text-amber-700">$ 250</span>
+              <span class="text-sm font-bold text-amber-700 whitespace-nowrap" id="piano-price-display">$ 250</span>
             </div>
           </div>
 
@@ -375,7 +379,6 @@
                 <input type="number" id="custom-price-3" placeholder="價錢" disabled value="950" oninput="calculateAll();" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 text-right focus:bg-white focus:ring-1 focus:ring-emerald-500">
               </div>
 
-              <!-- Default updated to "實體證書" & "$36" -->
               <div class="flex items-center space-x-2 text-xs" id="custom-row-4">
                 <input type="checkbox" id="custom-chk-4" onchange="toggleCustomRow(4); calculateAll();" class="rounded border-slate-300 text-emerald-600 focus:ring-indigo-500 h-4 w-4">
                 <input type="text" id="custom-name-4" placeholder="其他自訂項目" disabled value="實體證書" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 focus:bg-white focus:ring-1 focus:ring-emerald-500">
@@ -385,9 +388,9 @@
 
               <div class="flex items-center space-x-2 text-xs" id="custom-row-5">
                 <input type="checkbox" id="custom-chk-5" onchange="toggleCustomRow(5); calculateAll();" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-4 w-4">
-                <input type="text" id="custom-name-5" placeholder="其他自訂項目" disabled value="" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                <input type="text" id="custom-name-5" placeholder="其他自訂項目" disabled value="上月順延一堂" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 focus:bg-white focus:ring-1 focus:ring-emerald-500">
                 <span class="text-slate-400">$</span>
-                <input type="number" id="custom-price-5" placeholder="金額" disabled value="" oninput="calculateAll();" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 text-right focus:bg-white focus:ring-1 focus:ring-emerald-500">
+                <input type="number" id="custom-price-5" placeholder="金額 (可輸負數)" disabled value="" oninput="calculateAll();" class="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-600 text-right focus:bg-white focus:ring-1 focus:ring-emerald-500">
               </div>
 
             </div>
@@ -541,12 +544,12 @@
       }
     }
 
-    // Toggle additional class student slots (with modern hidden panels for layout shrinking)
+    // Toggle additional class student slots
     function toggleEntry(entryId) {
       const chk = document.getElementById(`enabled-${entryId}`);
       const container = document.getElementById(`entry-container-${entryId}`);
       const fields = document.getElementById(`fields-${entryId}`);
-      const badge = document.getElementById(`badge-${badgeId = entryId}`);
+      const badge = document.getElementById(`badge-${entryId}`);
 
       if (chk.checked) {
         container.classList.remove("bg-slate-50/50", "border-slate-200");
@@ -586,6 +589,21 @@
         priceInp.classList.remove("bg-white", "text-slate-800");
         nameInp.classList.add("bg-slate-50", "text-slate-600");
         priceInp.classList.add("bg-slate-50", "text-slate-600");
+      }
+    }
+
+    // Toggle piano quantity selector state
+    function togglePiano() {
+      const chk = document.getElementById("rent-piano");
+      const qty = document.getElementById("piano-qty");
+      if (chk.checked) {
+        qty.removeAttribute("disabled");
+        qty.classList.remove("bg-slate-50", "text-slate-400");
+        qty.classList.add("bg-white", "text-slate-800");
+      } else {
+        qty.setAttribute("disabled", "true");
+        qty.classList.remove("bg-white", "text-slate-800");
+        qty.classList.add("bg-slate-50", "text-slate-400");
       }
     }
 
@@ -630,14 +648,18 @@
 
       // Piano Rental Calculations
       const pianoChecked = document.getElementById("rent-piano").checked;
+      const pianoQty = parseInt(document.getElementById("piano-qty").value) || 1;
       if (pianoChecked) {
-        totalPiano = 250;
+        totalPiano = 250 * pianoQty;
+        document.getElementById("summary-piano").textContent = `租琴: $${totalPiano}`;
         document.getElementById("summary-piano").classList.remove("hidden");
+        document.getElementById("piano-price-display").textContent = `$ ${totalPiano}`;
       } else {
         document.getElementById("summary-piano").classList.add("hidden");
+        document.getElementById("piano-price-display").textContent = `$ 250`;
       }
 
-      // Custom Others items calculation
+      // Custom Others items calculation (supports negative numbers)
       for (let i = 1; i <= 5; i++) {
         const chk = document.getElementById(`custom-chk-${i}`);
         if (chk.checked) {
@@ -646,7 +668,7 @@
         }
       }
 
-      if (totalOthers > 0) {
+      if (totalOthers !== 0) {
         document.getElementById("summary-others").textContent = `其他雜費: $${totalOthers}`;
         document.getElementById("summary-others").classList.remove("hidden");
       } else {
@@ -705,10 +727,11 @@
       // Add-on components (Without brackets)
       let addonsStr = "";
       if (pianoChecked) {
-        addonsStr += `租琴 價錢 $ 250\n`;
+        const qtyStr = pianoQty > 1 ? ` x${pianoQty}` : "";
+        addonsStr += `租琴${qtyStr} 價錢 $ ${totalPiano}\n`;
       }
       
-      // Append others (Without brackets)
+      // Append others (Without brackets, supports negative display nicely)
       for (let i = 1; i <= 5; i++) {
         const chk = document.getElementById(`custom-chk-${i}`);
         if (chk.checked) {
@@ -815,11 +838,18 @@
 
       // Reset Piano Rental
       document.getElementById("rent-piano").checked = false;
+      document.getElementById("piano-qty").value = "1";
+      togglePiano();
 
-      // Reset custom others
+      // Reset custom others with default values
+      const defaultNames = ["琴書費", "五線譜簿", "考級報名費", "實體證書", "上月順延一堂"];
+      const defaultPrices = ["150", "30", "950", "36", ""];
+
       for (let i = 1; i <= 5; i++) {
         document.getElementById(`custom-chk-${i}`).checked = false;
         toggleCustomRow(i);
+        document.getElementById(`custom-name-${i}`).value = defaultNames[i-1];
+        document.getElementById(`custom-price-${i}`).value = defaultPrices[i-1];
       }
 
       calculateAll();
