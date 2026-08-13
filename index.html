@@ -129,7 +129,7 @@
                     <option value="5">5月</option>
                     <option value="6">6月</option>
                     <option value="7">7月</option>
-                    <option value="8" selected>8月</option>
+                    <option value="8">8月</option>
                     <option value="9">9月</option>
                     <option value="10">10月</option>
                     <option value="11">11月</option>
@@ -210,7 +210,7 @@
                       <option value="5">5月</option>
                       <option value="6">6月</option>
                       <option value="7">7月</option>
-                      <option value="8" selected>8月</option>
+                      <option value="8">8月</option>
                       <option value="9">9月</option>
                       <option value="10">10月</option>
                       <option value="11">11月</option>
@@ -288,7 +288,7 @@
                       <option value="5">5月</option>
                       <option value="6">6月</option>
                       <option value="7">7月</option>
-                      <option value="8" selected>8月</option>
+                      <option value="8">8月</option>
                       <option value="9">9月</option>
                       <option value="10">10月</option>
                       <option value="11">11月</option>
@@ -462,7 +462,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
   <script>
-    // Tuition and duration pricing config with updated 1-3級 options
+    // Tuition and duration pricing config
     const TUITION_CONFIG = {
       "1-3級": [
         { label: "$ 270/30mins", price: 270 },
@@ -816,12 +816,15 @@
 
     // Reset All Inputs and Controls
     function resetAll() {
+      // Get current system month (1-12)
+      const currentMonth = (new Date().getMonth() + 1).toString();
+
       // Reset main entry 1
       document.getElementById("level-1").value = "1-3級";
       onLevelChange(1);
       document.getElementById("feeTime-1").selectedIndex = 0;
       document.getElementById("lessons-1").value = 4;
-      document.getElementById("month-1").value = "8";
+      document.getElementById("month-1").value = currentMonth;
       document.getElementById("dates-1").value = "";
 
       // Reset main entry 2 & 3
@@ -832,7 +835,7 @@
         onLevelChange(i);
         document.getElementById(`feeTime-${i}`).selectedIndex = 0;
         document.getElementById(`lessons-${i}`).value = 4;
-        document.getElementById(`month-${i}`).value = "8";
+        document.getElementById(`month-${i}`).value = currentMonth;
         document.getElementById(`dates-${i}`).value = "";
       }
 
@@ -858,18 +861,19 @@
 
     // Setup initial drop downs on window load
     window.onload = function() {
-      // Set initial month selection to August (8) across all entries
-      document.getElementById("month-1").value = "8";
-      document.getElementById("month-2").value = "8";
-      document.getElementById("month-3").value = "8";
+      // Automatically detect and set the current month (1-12)
+      const currentMonth = (new Date().getMonth() + 1).toString();
+      document.getElementById("month-1").value = currentMonth;
+      document.getElementById("month-2").value = currentMonth;
+      document.getElementById("month-3").value = currentMonth;
 
       // Populate dropdowns initially
       onLevelChange(1);
       onLevelChange(2);
       onLevelChange(3);
 
-      // Setup default dates helper for the first entry (August Friday)
-      autoFillDates(1, 5); // August Friday (2026)
+      // Setup default dates helper for the first entry based on current month/weekday
+      autoFillDates(1, 5); // Friday default or current day match
 
       calculateAll();
     };
