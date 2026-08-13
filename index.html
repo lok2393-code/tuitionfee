@@ -39,7 +39,6 @@
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-800 antialiased selection:bg-indigo-500 selection:text-white pb-12">
 
-  <!-- Navigation bar -->
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between h-16 items-center">
@@ -62,7 +61,6 @@
     </div>
   </nav>
 
-  <!-- Main Container -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       
@@ -129,9 +127,9 @@
                     <option value="3">3月</option>
                     <option value="4">4月</option>
                     <option value="5">5月</option>
-                    <option value="6" selected>6月</option>
+                    <option value="6">6月</option>
                     <option value="7">7月</option>
-                    <option value="8">8月</option>
+                    <option value="8" selected>8月</option>
                     <option value="9">9月</option>
                     <option value="10">10月</option>
                     <option value="11">11月</option>
@@ -210,9 +208,9 @@
                       <option value="3">3月</option>
                       <option value="4">4月</option>
                       <option value="5">5月</option>
-                      <option value="6" selected>6月</option>
+                      <option value="6">6月</option>
                       <option value="7">7月</option>
-                      <option value="8">8月</option>
+                      <option value="8" selected>8月</option>
                       <option value="9">9月</option>
                       <option value="10">10月</option>
                       <option value="11">11月</option>
@@ -288,9 +286,9 @@
                       <option value="3">3月</option>
                       <option value="4">4月</option>
                       <option value="5">5月</option>
-                      <option value="6" selected>6月</option>
+                      <option value="6">6月</option>
                       <option value="7">7月</option>
-                      <option value="8">8月</option>
+                      <option value="8" selected>8月</option>
                       <option value="9">9月</option>
                       <option value="10">10月</option>
                       <option value="11">11月</option>
@@ -464,11 +462,13 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
   <script>
-    // Tuition and duration pricing config
+    // Tuition and duration pricing config with updated 1-3級 options
     const TUITION_CONFIG = {
       "1-3級": [
         { label: "$ 270/30mins", price: 270 },
+        { label: "$ 280/30mins", price: 270 },
         { label: "$ 400/45mins", price: 400 },
+        { label: "$ 400/45mins", price: 420 },
         { label: "$ 530/60mins", price: 530 }
       ],
       "4-5級": [
@@ -821,7 +821,7 @@
       onLevelChange(1);
       document.getElementById("feeTime-1").selectedIndex = 0;
       document.getElementById("lessons-1").value = 4;
-      document.getElementById("month-1").value = "6";
+      document.getElementById("month-1").value = "8";
       document.getElementById("dates-1").value = "";
 
       // Reset main entry 2 & 3
@@ -832,7 +832,7 @@
         onLevelChange(i);
         document.getElementById(`feeTime-${i}`).selectedIndex = 0;
         document.getElementById(`lessons-${i}`).value = 4;
-        document.getElementById(`month-${i}`).value = "6";
+        document.getElementById(`month-${i}`).value = "8";
         document.getElementById(`dates-${i}`).value = "";
       }
 
@@ -858,13 +858,18 @@
 
     // Setup initial drop downs on window load
     window.onload = function() {
+      // Set initial month selection to August (8) across all entries
+      document.getElementById("month-1").value = "8";
+      document.getElementById("month-2").value = "8";
+      document.getElementById("month-3").value = "8";
+
       // Populate dropdowns initially
       onLevelChange(1);
       onLevelChange(2);
       onLevelChange(3);
 
-      // Setup default dates helper for the first entry (June Friday is selected as nice default)
-      autoFillDates(1, 5); // June Friday (2026) -> 5, 12, 19, 26
+      // Setup default dates helper for the first entry (August Friday)
+      autoFillDates(1, 5); // August Friday (2026)
 
       calculateAll();
     };
