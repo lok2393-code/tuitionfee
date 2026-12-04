@@ -683,7 +683,7 @@
 
       // Assemble Generated String (No brackets around values)
       const primaryMonth = document.getElementById("month-1").value;
-      let text = `Hi, 報一報 ${primaryMonth}月 學費給你，請看看有沒有問題，謝謝\n\n`;
+      let text = `Hi, 報一報 ${primaryMonth}月 學費給你，請看看有沒有問題\n\n`;
 
       // Main Entry 1 Block (Without Brackets)
       const feeLabel1 = TUITION_CONFIG[level1][index1] ? TUITION_CONFIG[level1][index1].label : "";
@@ -746,7 +746,7 @@
       }
 
       text += `總共 $ ${grandTotal}\n\n`;
-      text += `如有需要調整堂數或學費，請隨時告訴我，謝謝！`;
+      text += `如需調整堂數或學費，請告訴我，謝謝`;
 
       // Insert inside preview textarea
       document.getElementById("output-text").value = text;
