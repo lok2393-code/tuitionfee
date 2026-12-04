@@ -469,12 +469,12 @@
         { label: "$ 280/30mins", price: 280 },
         { label: "$ 400/45mins", price: 400 },
         { label: "$ 420/45mins", price: 420 },
-        { label: "$ 540/60mins", price: 540 }
+        { label: "$ 560/60mins", price: 560 }
       ],
       "4-5級": [
         { label: "$ 300/30mins", price: 300 },
         { label: "$ 450/45mins", price: 450 },
-        { label: "$ 580/60mins", price: 580 }
+        { label: "$ 600/60mins", price: 600 }
       ],
       "6-8級": [
         { label: "$ 340/30mins", price: 340 },
@@ -745,7 +745,8 @@
         text += addonsStr + "\n";
       }
 
-      text += `總共 $ ${grandTotal}`;
+      text += `總共 $ ${grandTotal}\n\n`;
+      text += `如有需要調整堂數或學費，請隨時告訴我，謝謝！`;
 
       // Insert inside preview textarea
       document.getElementById("output-text").value = text;
